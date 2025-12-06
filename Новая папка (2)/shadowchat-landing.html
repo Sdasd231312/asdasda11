@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ShadowChat - Анонимный видео-мессенджер для Windows с защитой от записи экрана и скриншотов. Полная приватность вашего общения.">
+    <title>ShadowChat - Приватный мессенджер с защитой от захвата экрана</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+        /* Custom Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Effect */
+        .glass {
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-light {
+            background: rgba(15, 15, 15, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Gradient Backgrounds */
+        .gradient-purple {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+
+        .gradient-dark {
+            background: linear-gradient(180deg, #000000 0%, #0a0a0a 100%);
+        }
+
+        /* Premium Glow Effects */
+        .glow-purple {
+            box-shadow: 0 0 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .glow-purple-strong {
+            box-shadow: 0 0 60px rgba(99, 102, 241, 0.5), 0 0 100px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Hover Animations */
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+        }
+
+        /* CTA Button */
+        .cta-button {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.6);
+        }
+
+        /* Fade In Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        /* Hero Background Animation */
+        .hero-bg {
+            background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                        #000000;
+        }
+
+        /* Comparison Table Styling */
+        .comparison-check {
+            color: #10b981;
+        }
+
+        .comparison-cross {
+            color: #ef4444;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #6366f1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b5cf6;
+        }
+
+        /* Feature Cards */
+        .feature-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        /* Anti-Capture Demo */
+        .demo-screen {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            border: 2px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .blocked-screenshot {
+            background: #000000;
+            border: 2px dashed rgba(239, 68, 68, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-gray-800">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-user-secret text-2xl text-purple-500"></i>
+                    <span class="text-xl font-bold">ShadowChat</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-gray-300 hover:text-white transition">Возможности</a>
+                    <a href="#security" class="text-gray-300 hover:text-white transition">Безопасность</a>
+                    <a href="#comparison" class="text-gray-300 hover:text-white transition">Сравнение</a>
+                    <a href="#download" class="cta-button px-6 py-2 rounded-lg text-white font-semibold">
+                        <i class="fab fa-windows mr-2"></i>Скачать
+                    </a>
+                </div>
+                <button class="md:hidden text-white text-2xl" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden glass-light border-t border-gray-800">
+            <div class="container mx-auto px-6 py-4 flex flex-col space-y-4">
+                <a href="#features" class="text-gray-300 hover:text-white transition">Возможности</a>
+                <a href="#security" class="text-gray-300 hover:text-white transition">Безопасность</a>
+                <a href="#comparison" class="text-gray-300 hover:text-white transition">Сравнение</a>
+                <a href="#download" class="cta-button px-6 py-3 rounded-lg text-white font-semibold text-center">
+                    <i class="fab fa-windows mr-2"></i>Скачать
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center justify-center pt-20 px-6">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Hero Content -->
+                <div class="text-center md:text-left animate-fade-in">
+                    <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+                        Твои секреты останутся <span class="gradient-purple bg-clip-text text-transparent">только между вами</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl text-gray-400 mb-8 leading-relaxed">
+                        Анонимный видео-мессенджер для Windows с защитой от записи экрана и скриншотов.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <a href="#download" class="cta-button px-8 py-4 rounded-xl text-white font-bold text-lg glow-purple-strong">
+                            <i class="fab fa-windows mr-2"></i>Скачать для Windows
+                            <span class="block text-sm font-normal opacity-80">версия 1.0</span>
+                        </a>
+                        <a href="#features" class="glass px-8 py-4 rounded-xl text-white font-semibold text-lg hover:bg-gray-800 transition flex items-center justify-center">
+                            <i class="fas fa-shield-alt mr-2"></i>Узнать больше
+                        </a>
+                    </div>
+
+                    <!-- Trust Signals -->
+                    <div class="mt-12 flex flex-wrap gap-6 justify-center md:justify-start text-sm text-gray-400">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span>Без регистрации</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span>100% бесплатно</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-check-circle text-green-500"></i>
+                            <span>Без VPN</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Image/Illustration -->
+                <div class="animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="glass rounded-3xl p-8 glow-purple hover-lift">
+                        <div class="demo-screen rounded-2xl p-6 relative overflow-hidden">
+                            <div class="flex items-center space-x-2 mb-4">
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                <span class="text-gray-400 text-sm ml-4">ShadowChat</span>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="glass-light rounded-lg p-4 text-right">
+                                    <p class="text-sm text-gray-300">Привет! Как дела?</p>
+                                    <span class="text-xs text-gray-500">14:23</span>
+                                </div>
+                                <div class="bg-purple-900 bg-opacity-30 rounded-lg p-4">
+                                    <p class="text-sm text-gray-300">Отлично! Наконец-то мессенджер, где можно не бояться скриншотов</p>
+                                    <span class="text-xs text-gray-500">14:24</span>
+                                </div>
+                            </div>
+
+                            <!-- Screenshot Attempt Indicator -->
+                            <div class="absolute top-4 right-4 bg-red-500 bg-opacity-20 border border-red-500 rounded-lg px-3 py-2 animate-pulse">
+                                <i class="fas fa-ban text-red-500 mr-2"></i>
+                                <span class="text-xs text-red-400">Скриншот заблокирован</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Anti-Capture Technology Section -->
+    <section id="features" class="py-24 px-6 gradient-dark">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">
+                    Технология <span class="gradient-purple bg-clip-text text-transparent">Anti-Capture</span>
+                </h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Попробуй сделать скриншот — увидишь черный квадрат. Наша DRM-защита блокирует OBS, Bandicam и системные скриншоты. Твои фото и видео невозможно слить.
+                </p>
+            </div>
+
+            <!-- Visual Demonstration -->
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <!-- Normal Screen -->
+                <div class="glass rounded-2xl p-6 hover-lift">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-eye text-4xl text-green-500 mb-3"></i>
+                        <h3 class="text-xl font-bold text-green-400">Что видишь ты</h3>
+                    </div>
+                    <div class="demo-screen rounded-xl p-4">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-purple-600 flex items-center justify-center">
+                                <i class="fas fa-user text-white"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">Анна</p>
+                                <p class="text-xs text-green-400"><i class="fas fa-circle text-xs mr-1"></i>в сети</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="glass-light rounded-lg p-3">
+                                <p class="text-sm">Привет! Смотри это фото</p>
+                            </div>
+                            <div class="glass-light rounded-lg p-2">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 150'%3E%3Crect fill='%23374151' width='200' height='150'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%239ca3af' font-family='sans-serif' font-size='16'%3E%F0%9F%96%BC%EF%B8%8F Фото%3C/text%3E%3C/svg%3E" alt="Photo" class="rounded-lg w-full">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Captured Screen -->
+                <div class="glass rounded-2xl p-6 hover-lift">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-camera text-4xl text-red-500 mb-3"></i>
+                        <h3 class="text-xl font-bold text-red-400">Что видит скриншот</h3>
+                    </div>
+                    <div class="blocked-screenshot rounded-xl p-4 flex items-center justify-center" style="height: 266px;">
+                        <div class="text-center">
+                            <i class="fas fa-ban text-6xl text-red-500 mb-4"></i>
+                            <p class="text-red-400 font-bold text-lg">ЗАХВАТ ЗАБЛОКИРОВАН</p>
+                            <p class="text-gray-500 text-sm mt-2">DRM-защита активна</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blocked Apps List -->
+            <div class="mt-12 text-center">
+                <p class="text-gray-400 mb-4">Блокирует популярные программы захвата:</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <span class="glass-light px-4 py-2 rounded-full text-sm">OBS Studio</span>
+                    <span class="glass-light px-4 py-2 rounded-full text-sm">Bandicam</span>
+                    <span class="glass-light px-4 py-2 rounded-full text-sm">ShareX</span>
+                    <span class="glass-light px-4 py-2 rounded-full text-sm">Windows Snipping Tool</span>
+                    <span class="glass-light px-4 py-2 rounded-full text-sm">Print Screen</span>
+                    <span class="glass-light px-4 py-2 rounded-full text-sm">Nvidia ShadowPlay</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Features Section -->
+    <section id="security" class="py-24 px-6 bg-black">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">
+                    Дополнительные уровни <span class="gradient-purple bg-clip-text text-transparent">защиты</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <!-- Boss Key -->
+                <div class="feature-card glass rounded-2xl p-8 text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 gradient-purple rounded-2xl flex items-center justify-center glow-purple">
+                        <i class="fas fa-keyboard text-4xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Режим паники</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Нажми одну клавишу, и приложение мгновенно исчезнет с экрана и панели задач.
+                    </p>
+                    <div class="mt-6 glass-light rounded-lg p-3">
+                        <code class="text-purple-400 font-mono">Ctrl + Shift + X</code>
+                    </div>
+                </div>
+
+                <!-- RAM-Only Storage -->
+                <div class="feature-card glass rounded-2xl p-8 text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 gradient-purple rounded-2xl flex items-center justify-center glow-purple">
+                        <i class="fas fa-memory text-4xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Хранение в RAM</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Никаких следов на диске. Вся переписка хранится в оперативной памяти. Выключил ПК — данные исчезли навсегда.
+                    </p>
+                    <div class="mt-6 flex items-center justify-center space-x-2 text-sm text-gray-500">
+                        <i class="fas fa-hard-drive text-red-500"></i>
+                        <i class="fas fa-arrow-right"></i>
+                        <i class="fas fa-memory text-green-500"></i>
+                    </div>
+                </div>
+
+                <!-- Camouflage -->
+                <div class="feature-card glass rounded-2xl p-8 text-center">
+                    <div class="w-20 h-20 mx-auto mb-6 gradient-purple rounded-2xl flex items-center justify-center glow-purple">
+                        <i class="fas fa-mask text-4xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Маскировка</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Приложение может выглядеть как "Калькулятор" или "Системный драйвер" в списке процессов.
+                    </p>
+                    <div class="mt-6 flex flex-wrap gap-2 justify-center">
+                        <span class="glass-light px-3 py-1 rounded text-xs"><i class="fas fa-calculator mr-1"></i>Калькулятор</span>
+                        <span class="glass-light px-3 py-1 rounded text-xs"><i class="fas fa-cog mr-1"></i>System32</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Security Features -->
+            <div class="mt-16 max-w-4xl mx-auto">
+                <div class="glass rounded-2xl p-8">
+                    <h3 class="text-2xl font-bold mb-6 text-center">Технические детали</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-shield-alt text-2xl text-purple-500 mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold mb-2">Обход блокировок РКН</h4>
+                                <p class="text-sm text-gray-400">Маскировка трафика под обычный веб-серфинг для стабильной работы без VPN.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-video text-2xl text-purple-500 mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold mb-2">HD видео P2P</h4>
+                                <p class="text-sm text-gray-400">Прямое соединение между устройствами без серверов-посредников.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-user-secret text-2xl text-purple-500 mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold mb-2">Полная анонимность</h4>
+                                <p class="text-sm text-gray-400">Не требуется номер телефона, email или личные данные.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <i class="fas fa-lock text-2xl text-purple-500 mt-1"></i>
+                            <div>
+                                <h4 class="font-semibold mb-2">End-to-End шифрование</h4>
+                                <p class="text-sm text-gray-400">Сообщения зашифрованы на уровне протокола.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Table Section -->
+    <section id="comparison" class="py-24 px-6 gradient-dark">
+        <div class="container mx-auto max-w-5xl">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">
+                    Почему <span class="gradient-purple bg-clip-text text-transparent">ShadowChat</span>?
+                </h2>
+                <p class="text-xl text-gray-400">Сравнение с обычными мессенджерами</p>
+            </div>
+
+            <div class="glass rounded-3xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-800">
+                                <th class="text-left p-6 text-gray-400 font-semibold">Функция</th>
+                                <th class="p-6 text-center">
+                                    <div class="text-gray-400 font-semibold">Обычные мессенджеры</div>
+                                    <div class="text-xs text-gray-600 mt-1">WhatsApp, Telegram, Viber</div>
+                                </th>
+                                <th class="p-6 text-center">
+                                    <div class="gradient-purple bg-clip-text text-transparent font-bold">ShadowChat</div>
+                                    <div class="text-xs text-purple-400 mt-1">Приватность прежде всего</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-800 hover:bg-gray-900 hover:bg-opacity-30 transition">
+                                <td class="p-6 font-medium">Защита от скриншотов</td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-times text-2xl comparison-cross"></i>
+                                    <div class="text-xs text-gray-500 mt-1">Нет</div>
+                                </td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-check text-2xl comparison-check"></i>
+                                    <div class="text-xs text-gray-400 mt-1">DRM-защита</div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-gray-800 hover:bg-gray-900 hover:bg-opacity-30 transition">
+                                <td class="p-6 font-medium">Нужен номер телефона</td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-check text-2xl text-yellow-500"></i>
+                                    <div class="text-xs text-gray-500 mt-1">Да</div>
+                                </td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-times text-2xl comparison-check"></i>
+                                    <div class="text-xs text-gray-400 mt-1">Не требуется</div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-gray-800 hover:bg-gray-900 hover:bg-opacity-30 transition">
+                                <td class="p-6 font-medium">Работа в РФ без VPN</td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-exclamation-triangle text-2xl text-yellow-500"></i>
+                                    <div class="text-xs text-gray-500 mt-1">Медленно/Блокировки</div>
+                                </td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-check text-2xl comparison-check"></i>
+                                    <div class="text-xs text-gray-400 mt-1">Быстро</div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-gray-800 hover:bg-gray-900 hover:bg-opacity-30 transition">
+                                <td class="p-6 font-medium">Хранение на серверах</td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-check text-2xl text-yellow-500"></i>
+                                    <div class="text-xs text-gray-500 mt-1">Да (облако)</div>
+                                </td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-times text-2xl comparison-check"></i>
+                                    <div class="text-xs text-gray-400 mt-1">Только в RAM</div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-gray-800 hover:bg-gray-900 hover:bg-opacity-30 transition">
+                                <td class="p-6 font-medium">Режим паники</td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-times text-2xl comparison-cross"></i>
+                                    <div class="text-xs text-gray-500 mt-1">Нет</div>
+                                </td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-check text-2xl comparison-check"></i>
+                                    <div class="text-xs text-gray-400 mt-1">Мгновенно</div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-900 hover:bg-opacity-30 transition">
+                                <td class="p-6 font-medium">Видео в HD</td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-check text-2xl comparison-check"></i>
+                                    <div class="text-xs text-gray-500 mt-1">Да</div>
+                                </td>
+                                <td class="p-6 text-center">
+                                    <i class="fas fa-check text-2xl comparison-check"></i>
+                                    <div class="text-xs text-gray-400 mt-1">P2P качество</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download CTA Section -->
+    <section id="download" class="py-24 px-6 bg-black relative overflow-hidden">
+        <!-- Background Effects -->
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-1/2 left-1/4 w-96 h-96 bg-purple-600 rounded-full filter blur-3xl"></div>
+            <div class="absolute top-1/3 right-1/4 w-96 h-96 bg-indigo-600 rounded-full filter blur-3xl"></div>
+        </div>
+
+        <div class="container mx-auto relative z-10">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="text-4xl md:text-6xl font-bold mb-6">
+                    Начни общаться <span class="gradient-purple bg-clip-text text-transparent">приватно</span>
+                </h2>
+                <p class="text-xl text-gray-400 mb-12">
+                    Скачай ShadowChat и получи полный контроль над своими разговорами
+                </p>
+
+                <div class="glass rounded-3xl p-8 md:p-12 glow-purple-strong">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                        <div class="text-left flex-1">
+                            <h3 class="text-2xl font-bold mb-4">ShadowChat для Windows</h3>
+                            <ul class="space-y-3 text-gray-400">
+                                <li class="flex items-center space-x-3">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Версия 1.0 (Stable)</span>
+                                </li>
+                                <li class="flex items-center space-x-3">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Windows 10/11 (64-bit)</span>
+                                </li>
+                                <li class="flex items-center space-x-3">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Размер: 45 МБ</span>
+                                </li>
+                                <li class="flex items-center space-x-3">
+                                    <i class="fas fa-check-circle text-green-500"></i>
+                                    <span>Бесплатно навсегда</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="text-center">
+                            <button class="cta-button px-12 py-6 rounded-2xl text-white font-bold text-xl mb-4 block">
+                                <i class="fab fa-windows text-3xl mb-2 block"></i>
+                                Скачать сейчас
+                                <span class="block text-sm font-normal opacity-80 mt-1">Версия 1.0</span>
+                            </button>
+                            <p class="text-xs text-gray-500">
+                                <i class="fas fa-lock mr-1"></i>Безопасная загрузка
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Download Options -->
+                <div class="mt-12 flex flex-wrap justify-center gap-4 text-sm">
+                    <a href="#" class="glass-light px-6 py-3 rounded-lg hover:bg-gray-800 transition">
+                        <i class="fas fa-flask mr-2"></i>Canary-сборка (beta)
+                    </a>
+                    <a href="#" class="glass-light px-6 py-3 rounded-lg hover:bg-gray-800 transition">
+                        <i class="fas fa-file-alt mr-2"></i>История версий
+                    </a>
+                    <a href="#" class="glass-light px-6 py-3 rounded-lg hover:bg-gray-800 transition">
+                        <i class="fas fa-shield-alt mr-2"></i>Проверить хеш (SHA-256)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-24 px-6 gradient-dark">
+        <div class="container mx-auto max-w-4xl">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Частые вопросы</h2>
+            </div>
+
+            <div class="space-y-4">
+                <div class="glass rounded-xl overflow-hidden">
+                    <button class="w-full p-6 text-left flex items-center justify-between hover:bg-gray-900 hover:bg-opacity-30 transition" onclick="toggleFAQ(this)">
+                        <span class="font-semibold text-lg">Насколько это легально?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-6 text-gray-400">
+                        <p>ShadowChat — это обычный мессенджер с дополнительными функциями приватности. Использование приложения полностью легально. Технология anti-capture используется в легитимных приложениях для защиты авторских прав (например, в кинотеатрах и стриминговых сервисах).</p>
+                    </div>
+                </div>
+
+                <div class="glass rounded-xl overflow-hidden">
+                    <button class="w-full p-6 text-left flex items-center justify-between hover:bg-gray-900 hover:bg-opacity-30 transition" onclick="toggleFAQ(this)">
+                        <span class="font-semibold text-lg">Как работает защита от скриншотов?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-6 text-gray-400">
+                        <p>Мы используем DRM-технологию (Digital Rights Management) на уровне видеодрайвера. Когда обнаруживается попытка захвата экрана, окно приложения автоматически заменяется черным изображением. Это работает с любыми программами записи: OBS, Bandicam, системными инструментами Windows.</p>
+                    </div>
+                </div>
+
+                <div class="glass rounded-xl overflow-hidden">
+                    <button class="w-full p-6 text-left flex items-center justify-between hover:bg-gray-900 hover:bg-opacity-30 transition" onclick="toggleFAQ(this)">
+                        <span class="font-semibold text-lg">Можно ли восстановить переписку после перезагрузки?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-6 text-gray-400">
+                        <p>Нет. Вся переписка хранится только в оперативной памяти (RAM). После выключения компьютера или закрытия приложения все сообщения удаляются безвозвратно. Это сделано специально для максимальной приватности.</p>
+                    </div>
+                </div>
+
+                <div class="glass rounded-xl overflow-hidden">
+                    <button class="w-full p-6 text-left flex items-center justify-between hover:bg-gray-900 hover:bg-opacity-30 transition" onclick="toggleFAQ(this)">
+                        <span class="font-semibold text-lg">Работает ли приложение без VPN?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-6 text-gray-400">
+                        <p>Да, ShadowChat работает в России без VPN. Мы используем технологию маскировки трафика под обычный HTTPS веб-серфинг, что позволяет обходить блокировки РКН и обеспечивать стабильное соединение.</p>
+                    </div>
+                </div>
+
+                <div class="glass rounded-xl overflow-hidden">
+                    <button class="w-full p-6 text-left flex items-center justify-between hover:bg-gray-900 hover:bg-opacity-30 transition" onclick="toggleFAQ(this)">
+                        <span class="font-semibold text-lg">Это действительно бесплатно?</span>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </button>
+                    <div class="faq-content hidden px-6 pb-6 text-gray-400">
+                        <p>Да, ShadowChat полностью бесплатен и всегда будет таким. Мы не показываем рекламу, не продаем данные и не требуем подписок. Приватность — это право, а не привилегия.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gray-900 py-12 px-6">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-user-secret text-2xl text-purple-500"></i>
+                        <span class="text-xl font-bold">ShadowChat</span>
+                    </div>
+                    <p class="text-gray-500 text-sm">
+                        Приватный мессенджер с защитой от захвата экрана.
+                    </p>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="font-semibold mb-4">Продукт</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#download" class="hover:text-white transition">Скачать</a></li>
+                        <li><a href="#features" class="hover:text-white transition">Возможности</a></li>
+                        <li><a href="#security" class="hover:text-white transition">Безопасность</a></li>
+                        <li><a href="#" class="hover:text-white transition">Canary-сборка</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Поддержка</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Документация</a></li>
+                        <li><a href="#" class="hover:text-white transition">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition">Связаться</a></li>
+                        <li><a href="#" class="hover:text-white transition">Сообщить об ошибке</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Правовая информация</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Политика конфиденциальности</a></li>
+                        <li><a href="#" class="hover:text-white transition">Условия использования</a></li>
+                        <li><a href="#" class="hover:text-white transition">Лицензия</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-gray-900 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-gray-500">
+                    © 2024 ShadowChat. Все права защищены.
+                </p>
+                <div class="flex items-center space-x-6 text-gray-500">
+                    <a href="#" class="hover:text-white transition"><i class="fab fa-github text-xl"></i></a>
+                    <a href="#" class="hover:text-white transition"><i class="fab fa-telegram text-xl"></i></a>
+                    <a href="#" class="hover:text-white transition"><i class="fab fa-discord text-xl"></i></a>
+                </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="mt-8 glass-light rounded-lg p-4 text-center">
+                <p class="text-xs text-gray-500">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    Внимание: Используйте ShadowChat ответственно. Приложение предназначено для защиты личной приватности. Разработчики не несут ответственности за незаконное использование программного обеспечения.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // FAQ Toggle
+        function toggleFAQ(button) {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('i');
+
+            content.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    // Close mobile menu if open
+                    document.getElementById('mobileMenu').classList.add('hidden');
+                }
+            });
+        });
+
+        // Scroll Animation Observer
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+
+        // Parallax Effect for Hero Background
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero-bg');
+            if (hero) {
+                hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Download Button Click Handler
+        document.querySelectorAll('.cta-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                if (!button.href || button.href.includes('#')) {
+                    e.preventDefault();
+                    // Add download analytics or redirect logic here
+                    alert('Загрузка начнется в ближайшее время.\n\nВерсия: 1.0\nРазмер: 45 МБ\nПлатформа: Windows 10/11 (64-bit)');
+                }
+            });
+        });
+
+        // Prevent context menu on demo screens (simulating DRM)
+        document.querySelectorAll('.demo-screen').forEach(screen => {
+            screen.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                return false;
+            });
+        });
+    </script>
+
+</body>
+</html>
